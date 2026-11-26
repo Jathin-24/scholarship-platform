@@ -1,4 +1,4 @@
--- ScholarPath initial schema. Run in Supabase SQL Editor.
+-- Earn Money Scholarship initial schema. Run in Supabase SQL Editor.
 create extension if not exists pgcrypto;
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
@@ -13,6 +13,7 @@ create table if not exists public.scholarships (
   summary text,
   description text,
   scholarship_type text,
+  provider_type text check (provider_type in ('Government','Private') or provider_type is null),
   states text[] not null default '{}',
   education_levels text[] not null default '{}',
   courses text[] not null default '{}',
@@ -35,6 +36,7 @@ create table if not exists public.scholarships (
   updated_at timestamptz not null default now(),
   constraint public_preview_must_be_published check (not is_public_preview or is_published)
 );
+alter table public.scholarships add column if not exists provider_type text;
 create table if not exists public.saved_scholarships (
   user_id uuid not null references auth.users(id) on delete cascade,
   scholarship_id uuid not null references public.scholarships(id) on delete cascade,
@@ -55,7 +57,17 @@ alter table public.saved_scholarships enable row level security;
 drop policy if exists "profiles read own" on public.profiles;
 create policy "profiles read own" on public.profiles for select to authenticated using (id=auth.uid() or public.is_admin());
 drop policy if exists "scholarships visible published" on public.scholarships;
-create policy "scholarships visible published" on public.scholarships for select to anon, authenticated using (is_published and (is_public_preview or auth.uid() is not null));
+drop policy if exists "authenticated read published scholarships" on public.scholarships;
+create policy "authenticated read published scholarships" on public.scholarships for select to authenticated using (is_published);
+-- Anonymous visitors receive a deliberately limited preview projection, never full scholarship records.
+create or replace view public.scholarship_previews with (security_barrier = true) as
+select id, title, provider, summary, scholarship_type, provider_type, amount, deadline,
+       education_levels, verification_status, created_at
+from public.scholarships
+where is_published = true and is_public_preview = true;
+revoke select on public.scholarships from anon;
+grant select on public.scholarships to authenticated;
+grant select on public.scholarship_previews to anon, authenticated;
 drop policy if exists "admin manage scholarships" on public.scholarships;
 create policy "admin manage scholarships" on public.scholarships for all to authenticated using (public.is_admin()) with check (public.is_admin());
 drop policy if exists "users manage own saved" on public.saved_scholarships;

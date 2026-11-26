@@ -10,14 +10,16 @@
 - Public-preview versus authenticated listing access enforced in the database.
 
 ## Phase 3 — Public discovery
-- Responsive landing page.
+- Responsive, mobile-first landing page styled to the supplied Earn Money Scholarship reference images.
+- Illustrated hero and guided Government / Private scholarship finder.
 - Publicly selected scholarship previews.
-- Scholarship directory with search, state and education-level filters.
+- Scholarship directory with search, provider type, state, education-level, social-category and college-category filters.
 
 ## Phase 4 — Authentication and student area
 - Email/password sign-up and login.
 - Session-aware navigation and student dashboard.
 - Saved-scholarship table and row-level ownership policy.
+- Student dashboard lists saved scholarships and account role.
 
 ## Phase 5 — Scholarship details and provenance
 - Scholarship detail page with eligibility, award, dates and application instructions.
@@ -26,6 +28,7 @@
 
 ## Phase 6 — Single-admin operations
 - Admin-only dashboard and CRUD workflow.
+- Admin can maintain provider type, eligibility categories, college categories, income limit, minimum marks, documents and application instructions.
 - Publish/unpublish and public-preview selection.
 - Admin permission enforced by database RLS, not only UI checks.
 
